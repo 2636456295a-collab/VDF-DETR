@@ -24,8 +24,12 @@ The scripts were written for two machines and contain hard-coded roots:
 - local: `F:/GUIYU` and `ROOT = Path(__file__).resolve().parents[1]`
 - cloud: `/home/waas/GUIYU`, `GUIYU_ROOT`, `FORMAL_DATA`, `FORMAL_EVAL_OUTPUT`
 
-Before running, set those environment variables or edit the `ROOT` / `WORK` / `JOB` constants. Obtain `deimv2_pico_coco.safetensors` from the upstream DEIMv2 release.
+Before running, set those environment variables or edit the `ROOT` / `WORK` / `JOB` constants consistently. The original DEIMv2 source revision and official `deimv2_pico_coco.safetensors` initialisation weights are required. See [`../configs/setup.md`](../configs/setup.md) for exact expected paths, missing auxiliary inputs and setup instructions.
 
 ## Dependencies
 
-The research scripts list Python 3.9, PyTorch, upstream DEIMv2 / D-FINE and RT-DETR sources, Ultralytics (for YOLO baselines), and `faster_coco_eval` as dependencies. The manuscript reports Python 3.10.14, PyTorch 2.6.0 and CUDA 12.6 for the experimental environment. Use the archived run manifests to match the actual environment of each experiment. The saved-prediction test evaluator requires `pycocotools`.
+The formal experimental environment reported in the manuscript is Ubuntu 22.04, Python 3.10.14, PyTorch 2.6.0 and CUDA 12.6. The earlier Python 3.9 references apply to legacy scripts, not the manuscript's reported environment. The main dependencies are listed in [`../requirements.txt`](../requirements.txt). Obtain exact additional package versions and upstream source revisions from the original experiment environment. The saved-prediction test evaluator requires `pycocotools`.
+
+## Historical and formal datasets
+
+The `accepted5000_v4` paths and 400-validation-frame references in the legacy adapter refer to earlier experiments. The manuscript uses 5,250 RGB-D pairs (4,200 training, 525 validation and 525 test). The formal trainer reads its own dataset directory, while the formal validation evaluator uses `FORMAL_DATA`. See the setup guide; the historical datasets and paths must not be substituted for the formal split.
