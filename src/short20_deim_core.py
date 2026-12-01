@@ -1,6 +1,9 @@
 """DEIMv2 RGB fine-tuning adapter; official model/criterion, frozen fish split.
 
-New accepted5000_v4 dataset: 4200 training frames and 400 validation frames.
+Historical accepted5000_v4 dataset: 4200 training frames and 400 validation frames.
+These counts and paths describe the legacy experiment only. The manuscript's formal
+split is 4200 training, 525 validation and 525 test RGB-D pairs (5250 total).
+See configs/setup.md for formal training and evaluation inputs.
 Selection is validation mAP50-95; no hard depth gate is used in this RGB queue. This is not
 the authors' full COCO training recipe. No held-out 10.19 test inference.
 """
