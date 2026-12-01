@@ -2,6 +2,10 @@
 
 Pico-series training and evaluation settings for the 12-model comparison and ablation study (Tables 3 and 4 of the manuscript).
 
+## Manuscript environment and data
+
+Table 2 reports Ubuntu 22.04, NVIDIA GeForce RTX 4090 (24 GB), 18 CPU cores, 90 GB RAM, Python 3.10.14, PyTorch 2.6.0 and CUDA 12.6. The formal split is 4,200 training, 525 validation and 525 test pairs (5,250 total). See [setup.md](setup.md) for the required external inputs and path settings.
+
 ## Training
 
 | Item | Value |
@@ -41,7 +45,9 @@ Note that NMS IoU and P/R/F1 match IoU share the numeric value 0.50 but serve di
 
 The manuscript reports test results using the same matching and COCO evaluation definitions across models. The repository also contains validation evaluation utilities.
 
-## Reproducing
+## Reproduction commands (with original supporting inputs)
+
+The commands below require the original dataset, upstream source revisions, initialisation weights and auxiliary files described in [setup.md](setup.md). The validation evaluator also requires the corresponding saved experiment outputs.
 
 ```bash
 python src/formal_train.py --model pico_ab_cspatial_control --epochs 50 --batch 16 --accum 1 --seed 42
@@ -49,7 +55,7 @@ python src/formal_train.py --model pico_ab_cspatial_control --epochs 50 --batch 
 python tools/formal50_unified_eval.py
 ```
 
-Model keys and their manuscript names are listed in the README mapping table. Set `GUIYU_ROOT`, `FORMAL_DATA` and `FORMAL_EVAL_OUTPUT` and adjust the machine-specific `ROOT` / `WORK` constants in the scripts before running; see `src/OVERVIEW.md`.
+Model keys and their manuscript names are listed in the README mapping table. Set `GUIYU_ROOT` to the checkout containing the original supporting inputs. The trainer expects `exports/reviewed5250_20261027_v1`; `FORMAL_DATA` and `FORMAL_EVAL_OUTPUT` configure the validation evaluator, not the trainer. Adjust the machine-specific paths consistently as described in [setup.md](setup.md) and [`src/OVERVIEW.md`](../src/OVERVIEW.md).
 
 ## Test metrics from saved predictions
 
