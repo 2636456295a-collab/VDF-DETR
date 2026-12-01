@@ -6,7 +6,22 @@ VDF-DETR is a lightweight RGB-D detector for surfacing mandarin fish (*Siniperca
 - **VGDF — validity-gated depth fusion:** weights depth features according to the local proportion of valid-range depth readings during RGB-D fusion.
 - **RSA — residual spatial attention:** recalibrates the fused representation at spatial locations relevant to detection.
 
-## Detection performance
+## Dataset and experimental environment
+
+The manuscript uses 5,250 paired RGB-D images. Sessions A–C record the initial fish group; Session D was recorded on a separate day with another group of 70 mandarin fish in the same tank.
+
+| Session | Data split | Image pairs | Reference boxes |
+|---|---|---:|---:|
+| A | Training | 2,018 | 8,221 |
+| B | Training | 2,182 | 10,503 |
+| C | Validation | 525 | 2,550 |
+| D | Test | 525 | 2,521 |
+
+The training, validation and test sets contain 4,200, 525 and 525 pairs, respectively. Behavioural analysis uses manual annotations and matched dissolved oxygen (DO) records from Sessions A–C (4,725 frames), rather than detector predictions.
+
+The experimental environment reported in Table 2 of the manuscript is Ubuntu 22.04, 18 CPU cores, NVIDIA GeForce RTX 4090 (24 GB), 90 GB RAM, Python 3.10.14, PyTorch 2.6.0 and CUDA 12.6.
+
+## Detection performance (test set)
 
 Precision, recall and F1 use confidence 0.50 and matching IoU 0.50; AP follows COCO-style evaluation with up to 300 detections per image.
 
@@ -25,21 +40,23 @@ Precision, recall and F1 use confidence 0.50 and matching IoU 0.50; AP follows C
 | Deformable DETR | 92.22 | 74.30 | 82.29 | 92.14 | 73.13 | 40.05 | 351.87 | 33.57 |
 | **VDF-DETR** | **95.00** | 85.92 | **90.23** | **95.64** | **82.67** | 1.54 | 12.54 | 68.05 |
 
-VDF-DETR improves F1 by 2.85 percentage points and AP50–95 by 2.17 points over the baseline, with 0.05 million additional parameters. FPS measures 40 model forward passes after 10 warm-up passes on an NVIDIA GeForce RTX 4090 D with FP32, a batch size of one, and 960 × 960 input already on the GPU. VDF-DETR uses RGB-D inputs; the other listed detectors use RGB inputs.
+VDF-DETR improves F1 by 2.85 percentage points and AP50–95 by 2.17 points over the baseline, with 0.05 million additional parameters. FPS measures 40 model forward passes after 10 warm-up passes on the NVIDIA GeForce RTX 4090 reported in the manuscript, with FP32, a batch size of one, and 960 × 960 input already on the GPU. VDF-DETR uses RGB-D inputs; the other listed detectors use RGB inputs. The reported frame-level counting mean absolute error (MAE) is 0.535 fish per frame. FPS denotes GPU forward-pass speed, not end-to-end video-processing speed.
 
 ## Ablation study
 
-| Configuration | P (%) | R (%) | F1 (%) | AP50 (%) | AP50–95 (%) |
+| Model | P (%) | R (%) | F1 (%) | AP50 (%) | AP50–95 (%) |
 |---|---:|---:|---:|---:|---:|
 | DEIMv2-Pico | 90.17 | 84.77 | 87.38 | 94.32 | 80.50 |
-| Pico + direct depth | 90.24 | 84.73 | 87.40 | 94.42 | 80.59 |
+| Pico + DDF | 90.24 | 84.73 | 87.40 | 94.42 | 80.59 |
 | Pico + VGDF | 89.91 | 85.16 | 87.47 | 94.01 | 80.43 |
 | Pico + DEB | 91.35 | 87.50 | 89.38 | 95.07 | 82.37 |
 | Pico + DEB + VGDF | 94.19 | 86.12 | 89.97 | 95.55 | 82.60 |
-| Pico + DEB + direct depth + RSA | 92.47 | 87.62 | 89.98 | 95.44 | 82.29 |
+| Pico + DEB + DDF + RSA | 92.47 | 87.62 | 89.98 | 95.44 | 82.29 |
 | **VDF-DETR** | **95.00** | 85.92 | **90.23** | **95.64** | **82.67** |
 
-With DEB and RSA retained, VGDF improves precision by 2.53 percentage points and AP50–95 by 0.38 points compared with direct depth fusion.
+Pico denotes DEIMv2-Pico. Direct depth fusion (DDF) uses an all-ones mask at the depth encoder and sets the spatial gate to 1. VGDF uses the validity mask and local valid-depth ratio. VDF-DETR incorporates DEB, VGDF and RSA.
+
+With DEB and RSA retained, VGDF improves precision by 2.53 percentage points and AP50–95 by 0.38 points compared with DDF, while recall decreases by 1.70 points.
 
 ## Depth-input comparison
 
@@ -55,7 +72,15 @@ Mismatched values are the mean ± sample standard deviation over ten pairings. S
 
 ## Surfacing activity and dissolved oxygen
 
-Spatial analysis found that 97.86% of surfacing-fish box centres were in a near-wall band covering approximately 27.75% of the water surface. Mean annotated fish counts per frame were negatively associated with dissolved oxygen (Spearman's ρ = −0.848).
+The manuscript groups the 4,725 annotated frames from Sessions A–C into 55 observation segments. Mean annotated fish counts per frame were negatively associated with DO (Spearman's ρ = −0.848). Spatial analysis found that 97.86% of surfacing-fish box centres were in a near-wall region covering approximately 27.75% of the water surface.
+
+| Reported spatial distribution index (SDI) | Mean |
+|---|---:|
+| Higher-DO group | 2.20% |
+| Intermediate-DO group | 3.07% |
+| Lower-DO group | 9.95% |
+
+SDI is the proportion of 48 spatial bins occupied by valid surfacing-fish box centres. The manuscript reports conditional frame-level SDI statistics using 3,651 frames containing valid locations. The fitted exponential relationship between SDI and DO has a coefficient of determination of 0.883. These results describe observed associations during DO decline.
 
 ## Implementation
 
@@ -68,6 +93,10 @@ Spatial analysis found that 97.86% of surfacing-fish box centres were in a near-
 | RSA | `ResidualSpatialAttention`; `src/models_spatial.py` |
 
 The Pico-series configurations use COCO-pretrained DEIMv2-Pico initialization, 960 × 960 inputs, and checkpoint selection based on validation AP50–95. For training configuration and evaluation details see [`configs/formal50.md`](configs/formal50.md) and [`src/OVERVIEW.md`](src/OVERVIEW.md).
+
+## Setup and reproducibility
+
+See [`configs/setup.md`](configs/setup.md) for the directory layout, upstream sources, dependencies and inputs required by the research scripts. [`requirements.txt`](requirements.txt) lists the main Python packages; only the manuscript-reported PyTorch version is pinned. It is not a complete environment lockfile. The original external source revisions, dataset, training checkpoints and auxiliary experiment files are required for full reproduction. The repository includes an evaluator for saved test predictions; the training commands require the original supporting files as described in the setup guide.
 
 ## Data availability
 
