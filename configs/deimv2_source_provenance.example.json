@@ -1,0 +1,4 @@
+{
+  "source_directory": "<absolute path to original DEIMv2 source checkout>",
+  "commit": "<exact commit SHA used in the experiment>"
+}
